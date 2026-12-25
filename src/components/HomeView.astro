@@ -143,7 +143,9 @@ for (const devotional of rest) {
         (() => {
           const STORAGE_KEY = 'devotional-view-mode';
           const lists = Array.from(document.querySelectorAll('[data-devotional-list]'));
-          const buttons = Array.from(document.querySelectorAll('[data-view-switch] [data-view-mode]'));
+          const buttons = Array.from(
+            document.querySelectorAll('[data-view-switch] [data-view-mode]'),
+          );
           if (lists.length === 0 || buttons.length === 0) return;
           const modes = new Set(buttons.map((button) => button.dataset.viewMode));
           const apply = (mode) => {

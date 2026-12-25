@@ -59,27 +59,25 @@ const hrefForLocale = (target: Locale) =>
             </a>
           </nav>
           <nav class="lang-switch" aria-label={t.languageLabel}>
-            {
-              locales.map((target, index) => (
-                <>
-                  {index > 0 && <span aria-hidden="true">/</span>}
-                  {target === locale ? (
-                    <span class="lang-switch__current" aria-current="true">
-                      {localeNames[target]}
-                    </span>
-                  ) : (
-                    <a
-                      class="lang-switch__link"
-                      href={hrefForLocale(target)}
-                      hreflang={target}
-                      lang={target}
-                    >
-                      {localeNames[target]}
-                    </a>
-                  )}
-                </>
-              ))
-            }
+            {locales.map((target, index) => (
+              <>
+                {index > 0 && <span aria-hidden="true">/</span>}
+                {target === locale ? (
+                  <span class="lang-switch__current" aria-current="true">
+                    {localeNames[target]}
+                  </span>
+                ) : (
+                  <a
+                    class="lang-switch__link"
+                    href={hrefForLocale(target)}
+                    hreflang={target}
+                    lang={target}
+                  >
+                    {localeNames[target]}
+                  </a>
+                )}
+              </>
+            ))}
           </nav>
         </div>
       </div>
