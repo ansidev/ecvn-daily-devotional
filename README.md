@@ -11,8 +11,11 @@ A static site for daily devotionals built with [Astro](https://astro.build), too
 
 ```bash
 pnpm install
+git config core.hooksPath .githooks
 pnpm dev        # http://localhost:4321
 ```
+
+The pre-commit hook runs `pnpm check` and `pnpm check:astro`. `pnpm check` already includes formatting, lint, and TypeScript checks, so the separate `lint` and `format:check` scripts are not run again.
 
 | Command             | Purpose                                                      |
 | ------------------- | ------------------------------------------------------------ |
