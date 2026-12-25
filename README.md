@@ -52,18 +52,18 @@ summary: One-sentence summary shown in listings and metadata.
 
 ## Deployment (Cloudflare Pages)
 
-`.github/workflows/deploy.yml` builds the site and deploys `dist/` to the Cloudflare Pages project `ecvn-daily-devotionals` on every push to `main` (and manual dispatch).
+`.github/workflows/deploy.yml` builds the site and deploys `dist/` to the Cloudflare Pages project `ecvn-daily-devotional` on every push to `main` (and manual dispatch).
 
 One-time setup:
 
-1. Create the Cloudflare Pages project named `ecvn-daily-devotionals` (Direct Upload).
+1. Create the Cloudflare Pages project named `ecvn-daily-devotional` (Direct Upload).
 2. Create a Cloudflare API token with the `Cloudflare Pages: Edit` permission.
 3. Add repository secrets under **Settings → Secrets and variables → Actions**:
    - `CLOUDFLARE_API_TOKEN`
    - `CLOUDFLARE_ACCOUNT_ID`
 4. Push to `main`, or run the **Deploy to Cloudflare Pages** workflow manually.
 
-If you use a different Cloudflare Pages project name, update `--project-name` in `.github/workflows/deploy.yml` and set the `SITE_BASE_URL` repository variable (Settings → Secrets and variables → Actions → Variables) to the production URL, e.g. `https://ecvn-daily-devotionals.pages.dev`.
+If you use a different Cloudflare Pages project name, set the `CLOUDFLARE_PAGES_PROJECT_NAME` repository variable (Settings → Secrets and variables → Actions → Variables). The workflow uses that value for both the deploy target and `SITE_BASE_URL`; for this project, the production URL is `https://ecvn-daily-devotional.pages.dev`.
 
 ## CI
 

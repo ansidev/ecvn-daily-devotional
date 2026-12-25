@@ -39,7 +39,7 @@ jobs:
       - name: Build
         run: vp run build
         env:
-          SITE_BASE_URL: https://${{ vars.CLOUDFLARE_PAGES_PROJECT_NAME || 'ecvn-daily-devotionals' }}.pages.dev
+          SITE_BASE_URL: https://${{ vars.CLOUDFLARE_PAGES_PROJECT_NAME || 'ecvn-daily-devotional' }}.pages.dev
 
       - name: Deploy to Cloudflare Pages
         id: deploy
@@ -47,5 +47,5 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT_NAME || 'ecvn-daily-devotionals' }} --branch=main
+          command: pages deploy dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT_NAME || 'ecvn-daily-devotional' }} --branch=main
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
