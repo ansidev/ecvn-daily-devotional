@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getDevotionals } from '../lib/devotionals';
+import { localePath, useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const devotionals = await getDevotionals();
+const homeHref = localePath(locale);
+
+// Dates are stored as UTC calendar days; key them by the same YYYY-MM-DD string
+// so the client can match the user's local calendar date.
+const hrefByDate = Object.fromEntries(
+  devotionals.map((devotional) => [
+    devotional.data.date.toISOString().slice(0, 10),
+    localePath(locale, `devotionals/${devotional.id}/`),
+  ]),
+);
+---
+
+<BaseLayout locale={locale} title={t.navToday}>
+  <section class="hero">
+    <p class="hero__eyebrow">{t.heroEyebrow}</p>
+    <h1>{t.navToday}</h1>
+    <p data-today-status>{t.todayLoading}</p>
+    <div data-today-missing hidden>
+      <p>{t.todayNotFoundBody}</p>
+      <p>
+        <a href={homeHref}>&larr; {t.backToAll}</a>
+      </p>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ hrefByDate }}>
+    (() => {
+      const now = new Date();
+      const key = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, '0'),
+        String(now.getDate()).padStart(2, '0'),
+      ].join('-');
+      const href = hrefByDate[key];
+      if (href) {
+        window.location.replace(href);
+        return;
+      }
+      const status = document.querySelector('[data-today-status]');
+      if (status) status.remove();
+      const missing = document.querySelector('[data-today-missing]');
+      if (missing) missing.hidden = false;
+    })();
+  </script>
+</BaseLayout>

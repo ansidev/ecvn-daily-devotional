@@ -1,0 +1,12 @@
+---
+import DevotionalView from '../../components/DevotionalView.astro';
+import { getDevotionalStaticPaths } from '../../lib/devotionals';
+
+export async function getStaticPaths() {
+  return getDevotionalStaticPaths();
+}
+
+const { devotional, newer, older } = Astro.props;
+---
+
+<DevotionalView locale="vi" devotional={devotional} newer={newer} older={older} />

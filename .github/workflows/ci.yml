@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.23.2
+        with:
+          node-version: 24
+          cache: true
+
+      - name: Sync Astro types
+        run: vp run sync
+
+      - name: Check format, lint, and TypeScript
+        run: vp check
+
+      - name: Check Astro and content collections
+        run: vp run check:astro
+
+      - name: Build
+        run: vp run build

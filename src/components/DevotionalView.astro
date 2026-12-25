@@ -1,0 +1,61 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDevotionalDate, type Devotional } from '../lib/devotionals';
+import { localePath, useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  devotional: Devotional;
+  newer?: Devotional;
+  older?: Devotional;
+}
+
+const { locale, devotional, newer, older } = Astro.props;
+const t = useTranslations(locale);
+const { Content } = await render(devotional);
+const homeHref = localePath(locale);
+const devotionalHref = (id: string) => localePath(locale, `devotionals/${id}/`);
+---
+
+<BaseLayout locale={locale} title={devotional.data.title} description={devotional.data.summary}>
+  <article class="article">
+    <a class="back-link" href={homeHref}>
+      &larr; {t.backToAll}
+    </a>
+
+    <header>
+      <p class="article__meta">
+        <time datetime={devotional.data.date.toISOString()}>
+          {formatDevotionalDate(devotional.data.date, locale)}
+        </time>
+        <span class="tag">{devotional.data.scripture}</span>
+      </p>
+      <h1>{devotional.data.title}</h1>
+      <p class="article__summary">{devotional.data.summary}</p>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <nav class="article-nav" aria-label={t.moreDevotionals}>
+      {newer ? (
+        <a href={devotionalHref(newer.id)}>
+          <span class="article-nav__label">{t.newer}</span>
+          <span class="article-nav__title">&larr; {newer.data.title}</span>
+        </a>
+      ) : (
+        <span class="article-nav__spacer" aria-hidden="true" />
+      )}
+      {older ? (
+        <a href={devotionalHref(older.id)}>
+          <span class="article-nav__label">{t.older}</span>
+          <span class="article-nav__title">{older.data.title} &rarr;</span>
+        </a>
+      ) : (
+        <span class="article-nav__spacer" aria-hidden="true" />
+      )}
+    </nav>
+  </article>
+</BaseLayout>

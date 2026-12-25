@@ -1,0 +1,107 @@
+---
+import '../styles/global.css';
+import {
+  localeNames,
+  locales,
+  localePath,
+  switchLocalePath,
+  useTranslations,
+  type Locale,
+} from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  switchHref?: string;
+}
+
+const { locale, title, description, switchHref } = Astro.props;
+const t = useTranslations(locale);
+const siteDescription = description ?? t.description;
+const pageTitle = !title || title === t.siteName ? t.siteName : `${title} | ${t.siteName}`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const homeHref = localePath(locale);
+const todayHref = localePath(locale, 'today');
+const otherLocale: Locale = locale === 'en' ? 'vi' : 'en';
+const hrefForLocale = (target: Locale) =>
+  target === otherLocale && switchHref ? switchHref : switchLocalePath(Astro.url.pathname, target);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={siteDescription} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalURL} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={siteDescription} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:locale" content={locale === 'vi' ? 'vi_VN' : 'en_US'} />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="brand" href={homeHref}>
+          <span class="brand__mark" aria-hidden="true">
+            ✝
+          </span>
+          <span>{t.siteName}</span>
+        </a>
+        <div class="site-header__actions">
+          <nav class="site-nav" aria-label="Primary">
+            <a class="nav-link" href={todayHref}>
+              {t.navToday}
+            </a>
+          </nav>
+          <nav class="lang-switch" aria-label={t.languageLabel}>
+            {
+              locales.map((target, index) => (
+                <>
+                  {index > 0 && <span aria-hidden="true">/</span>}
+                  {target === locale ? (
+                    <span class="lang-switch__current" aria-current="true">
+                      {localeNames[target]}
+                    </span>
+                  ) : (
+                    <a
+                      class="lang-switch__link"
+                      href={hrefForLocale(target)}
+                      hreflang={target}
+                      lang={target}
+                    >
+                      {localeNames[target]}
+                    </a>
+                  )}
+                </>
+              ))
+            }
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>{t.footerVerse}</p>
+        <p class="site-footer__meta">
+          {t.footerSource}:{' '}
+          <a href="https://httlvn.org/" target="_blank" rel="noopener noreferrer">
+            httlvn.org
+          </a>
+        </p>
+        <p class="site-footer__meta">
+          &copy; {new Date().getFullYear()} {t.siteName}
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

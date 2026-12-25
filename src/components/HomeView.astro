@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  devotionalMonthKey,
+  formatDevotionalDate,
+  formatDevotionalMonth,
+  getDevotionals,
+  type Devotional,
+} from '../lib/devotionals';
+import { localePath, useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const devotionals = await getDevotionals();
+const [latest, ...rest] = devotionals;
+const devotionalHref = (id: string) => localePath(locale, `devotionals/${id}/`);
+const monthGroups: { key: string; label: string; devotionals: Devotional[] }[] = [];
+for (const devotional of rest) {
+  const key = devotionalMonthKey(devotional.data.date);
+  const last = monthGroups.at(-1);
+  if (last?.key === key) {
+    last.devotionals.push(devotional);
+  } else {
+    monthGroups.push({
+      key,
+      label: formatDevotionalMonth(devotional.data.date, locale),
+      devotionals: [devotional],
+    });
+  }
+}
+---
+
+<BaseLayout locale={locale}>
+  <section class="hero">
+    <p class="hero__eyebrow">{t.heroEyebrow}</p>
+    <h1>{t.heroTitle}</h1>
+    <p>{t.heroSubtitle}</p>
+  </section>
+
+  {latest && (
+    <section aria-labelledby="latest-title">
+      <p class="eyebrow" id="latest-title">
+        {t.latestDevotional}
+      </p>
+      <a class="featured" href={devotionalHref(latest.id)}>
+        <p class="featured__meta">
+          <time datetime={latest.data.date.toISOString()}>
+            {formatDevotionalDate(latest.data.date, locale)}
+          </time>
+          <span class="tag">{latest.data.scripture}</span>
+        </p>
+        <h2>{latest.data.title}</h2>
+        <p>{latest.data.summary}</p>
+        <span class="read-more">{t.readDevotional} &rarr;</span>
+      </a>
+    </section>
+  )}
+
+  {rest.length > 0 && (
+    <section aria-labelledby="archive-title">
+      <div class="section-header">
+        <h2 class="section-title" id="archive-title">
+          {t.previousDevotionals}
+        </h2>
+        <div class="view-switch" role="group" aria-label={t.viewModeLabel} data-view-switch>
+          <button
+            type="button"
+            class="view-switch__btn"
+            data-view-mode="list"
+            aria-pressed="true"
+            title={t.viewModeList}
+            aria-label={t.viewModeList}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M8 6h12M8 12h12M8 18h12" />
+              <circle cx="4" cy="6" r="1" />
+              <circle cx="4" cy="12" r="1" />
+              <circle cx="4" cy="18" r="1" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="view-switch__btn"
+            data-view-mode="grid"
+            aria-pressed="false"
+            title={t.viewModeGrid}
+            aria-label={t.viewModeGrid}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="4" y="4" width="7" height="7" rx="1" />
+              <rect x="13" y="4" width="7" height="7" rx="1" />
+              <rect x="4" y="13" width="7" height="7" rx="1" />
+              <rect x="13" y="13" width="7" height="7" rx="1" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="view-switch__btn"
+            data-view-mode="compact"
+            aria-pressed="false"
+            title={t.viewModeCompact}
+            aria-label={t.viewModeCompact}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      {monthGroups.map((group) => (
+        <section class="devotional-month" aria-labelledby={`month-${group.key}`}>
+          <h3 class="devotional-month__title" id={`month-${group.key}`}>
+            {group.label}
+          </h3>
+          <ul class="devotional-list" data-view-mode="list" data-devotional-list>
+            {group.devotionals.map((devotional) => (
+              <li class="devotional-row">
+                <a href={devotionalHref(devotional.id)}>
+                  <p class="devotional-row__meta">
+                    <time datetime={devotional.data.date.toISOString()}>
+                      <span class="devotional-row__date">
+                        {formatDevotionalDate(devotional.data.date, locale)}
+                      </span>
+                      <span class="devotional-row__date-iso">
+                        {devotional.data.date.toISOString().slice(0, 10)}
+                      </span>
+                    </time>
+                    <span class="tag">{devotional.data.scripture}</span>
+                  </p>
+                  <h4>{devotional.data.title}</h4>
+                  <p class="devotional-row__summary">{devotional.data.summary}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <script is:inline>
+        (() => {
+          const STORAGE_KEY = 'devotional-view-mode';
+          const lists = Array.from(document.querySelectorAll('[data-devotional-list]'));
+          const buttons = Array.from(document.querySelectorAll('[data-view-switch] [data-view-mode]'));
+          if (lists.length === 0 || buttons.length === 0) return;
+          const modes = new Set(buttons.map((button) => button.dataset.viewMode));
+          const apply = (mode) => {
+            for (const list of lists) {
+              list.dataset.viewMode = mode;
+            }
+            for (const button of buttons) {
+              button.setAttribute('aria-pressed', String(button.dataset.viewMode === mode));
+            }
+          };
+          let saved = null;
+          try {
+            saved = localStorage.getItem(STORAGE_KEY);
+          } catch {}
+          if (saved && modes.has(saved)) apply(saved);
+          for (const button of buttons) {
+            button.addEventListener('click', () => {
+              const mode = button.dataset.viewMode;
+              if (!mode) return;
+              apply(mode);
+              try {
+                localStorage.setItem(STORAGE_KEY, mode);
+              } catch {}
+            });
+          }
+        })();
+      </script>
+    </section>
+  )}
+</BaseLayout>
