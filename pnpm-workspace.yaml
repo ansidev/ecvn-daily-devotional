@@ -1,0 +1,8 @@
+# pnpm workspace settings
+# Approve build scripts for dependencies required by `wrangler` (used to deploy
+# to Cloudflare Pages). Without these, pnpm v12 fails with
+# ERR_PNPM_IGNORED_BUILDS because `esbuild` and `workerd` have unreviewed
+# native build scripts.
+allowBuilds:
+  esbuild: true
+  workerd: true
