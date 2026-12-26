@@ -571,12 +571,39 @@ main {
 }
 
 .article__summary {
-  margin: 0 0 1.75rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--border);
+  margin: 0 0 1.25rem;
   color: var(--muted);
   font-size: 1.15rem;
   font-style: italic;
+}
+
+.article__copy {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+}
+
+.article__copy button {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.article__copy button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.article__copy [data-copy-status] {
+  color: var(--muted);
 }
 
 .prose > :first-child {

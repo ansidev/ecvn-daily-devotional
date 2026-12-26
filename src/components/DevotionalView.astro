@@ -33,6 +33,18 @@ const devotionalHref = (id: string) => localePath(locale, `devotionals/${id}/`);
       </p>
       <h1>{devotional.data.title}</h1>
       <p class="article__summary">{devotional.data.summary}</p>
+      <div class="article__copy">
+        <button
+          type="button"
+          data-copy-markdown
+          data-content={`# ${devotional.data.title}\n\n${devotional.body}`}
+          data-copied-label={t.markdownCopied}
+          data-error-label={t.markdownCopyFailed}
+        >
+          {t.copyMarkdown}
+        </button>
+        <span data-copy-status aria-live="polite"></span>
+      </div>
     </header>
 
     <div class="prose">
@@ -58,4 +70,18 @@ const devotionalHref = (id: string) => localePath(locale, `devotionals/${id}/`);
       )}
     </nav>
   </article>
+
+  <script is:inline>
+    document.querySelectorAll('[data-copy-markdown]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const status = button.parentElement?.querySelector('[data-copy-status]');
+        try {
+          await navigator.clipboard.writeText(button.dataset.content ?? '');
+          if (status) status.textContent = button.dataset.copiedLabel ?? '';
+        } catch {
+          if (status) status.textContent = button.dataset.errorLabel ?? '';
+        }
+      });
+    });
+  </script>
 </BaseLayout>
