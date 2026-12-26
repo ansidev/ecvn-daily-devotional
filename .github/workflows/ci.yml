@@ -1,26 +1,24 @@
-name: CI
+name: CI and Deploy
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   check:
-    name: Check and build
+    name: Check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
       - name: Setup Vite+
-        uses: voidzero-dev/setup-vp@v1.23.2
-        with:
-          node-version: 24
-          cache: true
+        uses: ./.github/actions/setup-vp
 
       - name: Sync Astro types
         run: vp run sync
@@ -29,7 +27,72 @@ jobs:
         run: vp check
 
       - name: Check Astro and content collections
+        if: github.event_name != 'workflow_dispatch'
         run: vp run check:astro
 
-      - name: Build
+  build:
+    name: Build
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Vite+
+        uses: ./.github/actions/setup-vp
+
+      - name: Sync Astro types
+        run: vp run sync
+
+      - name: Build pull request site
+        if: github.event_name == 'pull_request'
         run: vp run build
+
+      - name: Build production site
+        if: github.event_name != 'pull_request'
+        run: vp run build
+        env:
+          SITE_BASE_URL: https://${{ vars.CLOUDFLARE_PAGES_PROJECT_NAME || 'ecvn-daily-devotional' }}.pages.dev
+
+      - name: Upload site output
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: dist/
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy
+    needs: build
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.deployment-url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Vite+
+        uses: ./.github/actions/setup-vp
+
+      - name: Download site output
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: dist/
+
+      - name: Deploy to Cloudflare Pages
+        id: deploy
+        uses: cloudflare/wrangler-action@v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT_NAME || 'ecvn-daily-devotional' }} --branch=main
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
