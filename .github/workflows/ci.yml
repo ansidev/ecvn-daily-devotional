@@ -10,32 +10,15 @@ permissions:
   contents: read
 
 jobs:
-  setup:
-    name: Setup environment
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-
-      - name: Setup Vite+
-        uses: voidzero-dev/setup-vp@v1.23.2
-        with:
-          node-version: 26
-          cache: true
-
   check:
     name: Check
-    needs: setup
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
       - name: Setup Vite+
-        uses: voidzero-dev/setup-vp@v1.23.2
-        with:
-          node-version: 26
-          cache: true
+        uses: ./.github/actions/setup-vp
 
       - name: Sync Astro types
         run: vp run sync
@@ -56,10 +39,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Setup Vite+
-        uses: voidzero-dev/setup-vp@v1.23.2
-        with:
-          node-version: 26
-          cache: true
+        uses: ./.github/actions/setup-vp
 
       - name: Sync Astro types
         run: vp run sync
@@ -100,10 +80,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Setup Vite+
-        uses: voidzero-dev/setup-vp@v1.23.2
-        with:
-          node-version: 26
-          cache: true
+        uses: ./.github/actions/setup-vp
 
       - name: Download site output
         uses: actions/download-artifact@v4
