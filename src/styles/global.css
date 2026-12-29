@@ -579,8 +579,9 @@ main {
 
 .article__copy {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
   padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--border);
   font-family: var(--font-sans);
@@ -597,13 +598,38 @@ main {
   cursor: pointer;
 }
 
+.article__copy > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
 .article__copy button:hover {
   border-color: var(--accent);
   color: var(--accent);
 }
 
 .article__copy [data-copy-status] {
+  display: grid;
   color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.article__copy [data-copy-status] > *,
+.article__copy-status-reserve > span {
+  grid-area: 1 / 1;
+}
+
+.article__copy-status-reserve {
+  display: grid;
+  visibility: hidden;
+}
+
+.article__copy-status-reserve > span,
+.article__copy-status-message {
+  white-space: nowrap;
 }
 
 .prose > :first-child {

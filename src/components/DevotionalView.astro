@@ -1,7 +1,11 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatDevotionalDate, type Devotional } from '../lib/devotionals';
+import {
+  formatDevotionalDate,
+  formatDevotionalDateShort,
+  type Devotional,
+} from '../lib/devotionals';
 import { localePath, useTranslations, type Locale } from '../i18n/ui';
 
 interface Props {
@@ -34,16 +38,43 @@ const devotionalHref = (id: string) => localePath(locale, `devotionals/${id}/`);
       <h1>{devotional.data.title}</h1>
       <p class="article__summary">{devotional.data.summary}</p>
       <div class="article__copy">
-        <button
-          type="button"
-          data-copy-markdown
-          data-content={`# ${devotional.data.title}\n\n${devotional.body}`}
-          data-copied-label={t.markdownCopied}
-          data-error-label={t.markdownCopyFailed}
-        >
-          {t.copyMarkdown}
-        </button>
-        <span data-copy-status aria-live="polite"></span>
+        <div>
+          <button
+            type="button"
+            data-copy-markdown
+            data-content={`# ${devotional.data.title}\n\n${devotional.body}`}
+            data-copied-label={t.markdownCopied}
+            data-error-label={t.markdownCopyFailed}
+          >
+            {t.copyMarkdown}
+          </button>
+          <span data-copy-status aria-live="polite">
+            <span class="article__copy-status-reserve" aria-hidden="true">
+              <span>{t.markdownCopied}</span>
+              <span>{t.markdownCopyFailed}</span>
+            </span>
+            <span data-copy-message></span>
+          </span>
+        </div>
+        <div>
+          <button
+            type="button"
+            data-copy-text
+            data-date-line={`${t.copyDateLabel}${formatDevotionalDateShort(devotional.data.date)}`}
+            data-title={devotional.data.title}
+            data-copied-label={t.textCopied}
+            data-error-label={t.textCopyFailed}
+          >
+            {t.copyText}
+          </button>
+          <span data-copy-status aria-live="polite">
+            <span class="article__copy-status-reserve" aria-hidden="true">
+              <span>{t.textCopied}</span>
+              <span>{t.textCopyFailed}</span>
+            </span>
+            <span data-copy-message></span>
+          </span>
+        </div>
       </div>
     </header>
 
@@ -72,14 +103,51 @@ const devotionalHref = (id: string) => localePath(locale, `devotionals/${id}/`);
   </article>
 
   <script is:inline>
-    document.querySelectorAll('[data-copy-markdown]').forEach((button) => {
+    const copyTimers = new WeakMap();
+    const blockTags = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'BLOCKQUOTE', 'PRE']);
+
+    const getPlainText = (prose) => {
+      if (!prose) return '';
+      if (typeof prose.innerText === 'string') return prose.innerText;
+
+      const extractText = (node) => {
+        if (node.nodeType === 3) return node.textContent ?? '';
+        if (node.nodeType !== 1) return '';
+        if (node.tagName === 'BR') return '\n';
+
+        const content = Array.from(node.childNodes, extractText).join('');
+        return blockTags.has(node.tagName) ? `\n\n${content.trim()}\n\n` : content;
+      };
+
+      return extractText(prose)
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    };
+
+    document.querySelectorAll('[data-copy-markdown], [data-copy-text]').forEach((button) => {
       button.addEventListener('click', async () => {
-        const status = button.parentElement?.querySelector('[data-copy-status]');
+        const status = button.nextElementSibling?.querySelector('[data-copy-message]');
+        const prose = document.querySelector('.prose');
+        const content = button.hasAttribute('data-copy-markdown')
+          ? (button.dataset.content ?? '')
+          : `${button.dataset.dateLine ?? ''}\n\n${button.dataset.title ?? ''}\n\n${getPlainText(prose).replace(/\r\n?/g, '\n').trim()}`;
+
         try {
-          await navigator.clipboard.writeText(button.dataset.content ?? '');
+          await navigator.clipboard.writeText(content);
           if (status) status.textContent = button.dataset.copiedLabel ?? '';
         } catch {
           if (status) status.textContent = button.dataset.errorLabel ?? '';
+        }
+
+        if (status) {
+          clearTimeout(copyTimers.get(button));
+          copyTimers.set(
+            button,
+            setTimeout(() => {
+              status.textContent = '';
+              copyTimers.delete(button);
+            }, 5000),
+          );
         }
       });
     });
