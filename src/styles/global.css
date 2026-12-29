@@ -600,8 +600,9 @@ main {
 
 .article__copy > div {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
 }
 
 .article__copy button:hover {
