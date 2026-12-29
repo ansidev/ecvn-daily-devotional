@@ -19,7 +19,7 @@
 
 ## Task 3: Implement copy actions and feedback
 
-- [ ] 3.1 Render Markdown and plain-text copy actions
+- [x] 3.1 Render Markdown and plain-text copy actions
   - The Markdown action preserves the existing title-heading plus Markdown-body payload.
   - The plain-text action carries the localized date line and title needed to construct its payload.
   - Observable completion: both locale detail pages render two correctly labeled actions with their payload inputs.
