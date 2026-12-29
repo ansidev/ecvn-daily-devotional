@@ -48,7 +48,13 @@ const devotionalHref = (id: string) => localePath(locale, `devotionals/${id}/`);
           >
             {t.copyMarkdown}
           </button>
-          <span data-copy-status aria-live="polite"></span>
+          <span data-copy-status aria-live="polite">
+            <span class="article__copy-status-reserve" aria-hidden="true">
+              <span>{t.markdownCopied}</span>
+              <span>{t.markdownCopyFailed}</span>
+            </span>
+            <span data-copy-message></span>
+          </span>
         </div>
         <div>
           <button
@@ -61,7 +67,13 @@ const devotionalHref = (id: string) => localePath(locale, `devotionals/${id}/`);
           >
             {t.copyText}
           </button>
-          <span data-copy-status aria-live="polite"></span>
+          <span data-copy-status aria-live="polite">
+            <span class="article__copy-status-reserve" aria-hidden="true">
+              <span>{t.textCopied}</span>
+              <span>{t.textCopyFailed}</span>
+            </span>
+            <span data-copy-message></span>
+          </span>
         </div>
       </div>
     </header>
@@ -114,7 +126,7 @@ const devotionalHref = (id: string) => localePath(locale, `devotionals/${id}/`);
 
     document.querySelectorAll('[data-copy-markdown], [data-copy-text]').forEach((button) => {
       button.addEventListener('click', async () => {
-        const status = button.nextElementSibling;
+        const status = button.nextElementSibling?.querySelector('[data-copy-message]');
         const prose = document.querySelector('.prose');
         const content = button.hasAttribute('data-copy-markdown')
           ? (button.dataset.content ?? '')
@@ -128,7 +140,6 @@ const devotionalHref = (id: string) => localePath(locale, `devotionals/${id}/`);
         }
 
         if (status) {
-          status.setAttribute('aria-live', 'polite');
           clearTimeout(copyTimers.get(button));
           copyTimers.set(
             button,
