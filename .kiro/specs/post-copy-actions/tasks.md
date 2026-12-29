@@ -43,7 +43,7 @@
   - _Boundary: global.css_
   - _Requirements: 1.1, 1.2, 4.1, 4.2_
 
-- [ ] 4.2 Run the defined static and browser verification
+- [x] 4.2 Run the defined static and browser verification
   - Run `pnpm check`, `pnpm check:astro`, and `pnpm build`.
   - On Vietnamese and English detail pages, verify both action labels, localized `DD-MM-YYYY` prefixes, Markdown source preservation, and plain-text content/order/paragraph breaks without Markdown syntax.
   - Verify success and clipboard failure feedback, live-region association, dismissal after 5 seconds, and timer restart on repeated activation.

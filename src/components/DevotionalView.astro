@@ -1,7 +1,11 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatDevotionalDate, type Devotional } from '../lib/devotionals';
+import {
+  formatDevotionalDate,
+  formatDevotionalDateShort,
+  type Devotional,
+} from '../lib/devotionals';
 import { localePath, useTranslations, type Locale } from '../i18n/ui';
 
 interface Props {
@@ -87,14 +91,52 @@ const devotionalHref = (id: string) => localePath(locale, `devotionals/${id}/`);
   </article>
 
   <script is:inline>
-    document.querySelectorAll('[data-copy-markdown]').forEach((button) => {
+    const copyTimers = new WeakMap();
+    const blockTags = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'BLOCKQUOTE', 'PRE']);
+
+    const getPlainText = (prose) => {
+      if (!prose) return '';
+      if (typeof prose.innerText === 'string') return prose.innerText;
+
+      const extractText = (node) => {
+        if (node.nodeType === 3) return node.textContent ?? '';
+        if (node.nodeType !== 1) return '';
+        if (node.tagName === 'BR') return '\n';
+
+        const content = Array.from(node.childNodes, extractText).join('');
+        return blockTags.has(node.tagName) ? `\n\n${content.trim()}\n\n` : content;
+      };
+
+      return extractText(prose)
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    };
+
+    document.querySelectorAll('[data-copy-markdown], [data-copy-text]').forEach((button) => {
       button.addEventListener('click', async () => {
-        const status = button.parentElement?.querySelector('[data-copy-status]');
+        const status = button.nextElementSibling;
+        const prose = document.querySelector('.prose');
+        const content = button.hasAttribute('data-copy-markdown')
+          ? (button.dataset.content ?? '')
+          : `${button.dataset.dateLine ?? ''}\n\n${button.dataset.title ?? ''}\n\n${getPlainText(prose).replace(/\r\n?/g, '\n').trim()}`;
+
         try {
           await navigator.clipboard.writeText(content);
           if (status) status.textContent = button.dataset.copiedLabel ?? '';
         } catch {
           if (status) status.textContent = button.dataset.errorLabel ?? '';
+        }
+
+        if (status) {
+          status.setAttribute('aria-live', 'polite');
+          clearTimeout(copyTimers.get(button));
+          copyTimers.set(
+            button,
+            setTimeout(() => {
+              status.textContent = '';
+              copyTimers.delete(button);
+            }, 5000),
+          );
         }
       });
     });
