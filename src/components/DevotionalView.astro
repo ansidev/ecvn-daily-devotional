@@ -91,7 +91,7 @@ const devotionalHref = (id: string) => localePath(locale, `devotionals/${id}/`);
       button.addEventListener('click', async () => {
         const status = button.parentElement?.querySelector('[data-copy-status]');
         try {
-          await navigator.clipboard.writeText(button.dataset.content ?? '');
+          await navigator.clipboard.writeText(content);
           if (status) status.textContent = button.dataset.copiedLabel ?? '';
         } catch {
           if (status) status.textContent = button.dataset.errorLabel ?? '';

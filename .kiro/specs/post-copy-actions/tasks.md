@@ -26,7 +26,7 @@
   - _Boundary: DevotionalView.astro_
   - _Requirements: 1.1, 1.2, 2.1, 2.2, 2.3, 3.1, 3.2, 3.3_
 
-- [ ] 3.2 Write selected payload and show per-action feedback
+- [x] 3.2 Write selected payload and show per-action feedback
   - Plain-text content comes from the rendered `.prose` body and preserves reading order and paragraph breaks without Markdown syntax.
   - Clipboard success or failure updates only the activated action's associated live region.
   - Feedback hides after 5 seconds; repeated activation replaces the message and restarts the timer.
