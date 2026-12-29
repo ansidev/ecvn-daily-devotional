@@ -36,7 +36,7 @@
 
 ## Task 4: Integrate copy-row layout and verify the user-visible behavior
 
-- [ ] 4.1 Present and validate both copy actions across page widths
+- [x] 4.1 Present and validate both copy actions across page widths
   - The copy row groups each button with its own status text and wraps when the available width is narrow.
   - Existing article and button styling remains consistent with the current site.
   - Observable completion: browser inspection at narrow and wide viewport widths shows readable controls and feedback without horizontal overflow.

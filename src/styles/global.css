@@ -579,6 +579,7 @@ main {
 
 .article__copy {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   padding-bottom: 1.5rem;
@@ -595,6 +596,12 @@ main {
   color: var(--ink);
   font: inherit;
   cursor: pointer;
+}
+
+.article__copy > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .article__copy button:hover {
