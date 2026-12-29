@@ -11,7 +11,7 @@
 
 ## Task 2: Add short devotional date formatting
 
-- [ ] 2.1 Format devotional dates for plain-text copy
+- [x] 2.1 Format devotional dates for plain-text copy
   - The date value is zero-padded and ordered day-month-year using UTC date fields.
   - Observable completion: single-digit and double-digit day/month inputs produce the required `DD-MM-YYYY` value.
   - _Boundary: devotionals.ts_

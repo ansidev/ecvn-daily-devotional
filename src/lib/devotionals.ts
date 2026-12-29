@@ -34,6 +34,12 @@ export async function getDevotionalStaticPaths() {
 export function formatDevotionalDate(date: Date, locale: Locale) {
   return dateFormatters[locale].format(date);
 }
+export function formatDevotionalDateShort(date: Date) {
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const year = String(date.getUTCFullYear()).padStart(4, '0');
+  return `${day}-${month}-${year}`;
+}
 
 export function formatDevotionalMonth(date: Date, locale: Locale) {
   const label = monthFormatters[locale].format(date);
